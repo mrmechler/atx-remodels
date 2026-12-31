@@ -1,9 +1,11 @@
-# ATXRemodels.com
+# FRAYRE Remodels | atxremodels.com
 
-Cloudflare Workers source package. Use the full Worker project. The static public folder alone omits the private proposal. Configure the Worker before assigning the domain. Keep existing DNS records and mail routing intact.
+Extract this archive into the root of your GitHub repository (upload the extracted files, not the ZIP itself). Replace existing files at the same paths. Old proposal/brand0.webp through brand3.webp assets are unused and may be removed from the existing repository. Both pages are publicly accessible. The proposal at /proposal requests exclusion from search engines. Anyone with its URL can see the pricing.
 
-Set PROPOSAL_PASSWORD as a long random printable ASCII secret. The username is javier. By default all pages require authentication. To publish the homepage alone, set PUBLIC_HOME to yes. The proposal remains private at /proposal. Share the invitation credentials separately.
+## Run and deploy
 
-Set STRIPE_SECRET_KEY as a Worker secret using a test account first. Set ENABLE_CHECKOUT to yes only for a configured account. Check both sessions in Stripe test mode before switching to live credentials. The two transactions are independent. The subscription starts immediately upon checkout and recurs monthly. Check the Stripe dashboard before fulfillment and manage cancellations there. This package does not include automated fulfillment, duplicate customer management or billing portal services. Disable checkout after both payments. No secrets are bundled.
+Use Node 22 or newer. Run `npm test` to build the site and test the public routes, media and checkout conditions. The build produces dist/server/index.js. Connect the repository to Cloudflare Workers and use `npx wrangler deploy` with the included wrangler.jsonc in the project root. GitHub upload triggers deployment only if the repository is connected to your Cloudflare project and automatic deployments are configured; otherwise run the deployment command or trigger a build in Cloudflare. Leave the existing DNS in place until the replacement is verified.
 
-Run node test.mjs for local tests using a mock Stripe response. Deploy with Wrangler from this directory after configuring the correct Cloudflare account. Bind the custom domain when ready. The website estimate form opens an email draft. The real estate link opens an SMS draft.
+## Payments
+
+The proposal links directly to Stripe in src/pages/proposal/index.html. The link charges $2,500 once plus $149 monthly, with $2,649 due immediately. Verify payment in Stripe. To deploy as a static site, publish the contents of src/pages at the domain root.
