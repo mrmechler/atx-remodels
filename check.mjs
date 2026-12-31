@@ -7,6 +7,19 @@ const env={}
 const hit=(p,headers={})=>worker.fetch(new Request(origin+p,{headers}),env)
 assert.equal((await hit('/_invite')).status,404)
 assert.match((await hit('/proposal/')).headers.get('x-robots-tag'),/noindex/)
+assert.match((await hit('/proposal/')).headers.get('cache-control'),/no-store/)
+assert.equal((await hit('/proposal.html')).headers.get('location'),'/proposal/')
+for (const route of ['/','/bathrooms/','/commercial/','/exteriors/','/kitchens/','/whole-homes/']){
+ const response=await hit(route)
+ assert.equal(response.status,200)
+ assert.equal(response.headers.get('x-robots-tag'),'index, follow')
+ assert.ok((await response.text()).includes('rel="canonical" href="'+origin+route+'"'))
+}
+assert.match(await (await hit('/robots.txt')).text(),/Sitemap: https:\/\/atxremodels\.com\/sitemap\.xml/)
+const sitemap=await (await hit('/sitemap.xml')).text()
+assert.equal((sitemap.match(/<loc>/g)||[]).length,6)
+assert.doesNotMatch(sitemap,/proposal/)
+
 for(const f of readdirSync('src/pages',{recursive:true})){
  if(!statSync('src/pages/'+f).isFile())continue
  const bytes=await (await hit('/'+f)).arrayBuffer()

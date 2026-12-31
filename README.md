@@ -1,11 +1,17 @@
 # FRAYRE Remodels | atxremodels.com
 
-Extract this archive into the root of your GitHub repository (upload the extracted files, not the ZIP itself). Replace existing files at the same paths. Old proposal/brand0.webp through brand3.webp assets are unused and may be removed from the existing repository. Both pages are publicly accessible. The proposal at /proposal requests exclusion from search engines. Anyone with its URL can see the pricing.
+## Source and deployment
 
-## Run and deploy
+`src/pages/` is the only source of truth for the public pages, proposal and media. `src/entry.mjs` implements the Worker. No duplicate root-level pages or legacy Stripe worker are needed.
 
-Use Node 22 or newer. Run `npm test` to build the site and test the public routes, media and checkout conditions. The build produces dist/server/index.js. Connect the repository to Cloudflare Workers and use `npx wrangler deploy` with the included wrangler.jsonc in the project root. GitHub upload triggers deployment only if the repository is connected to your Cloudflare project and automatic deployments are configured; otherwise run the deployment command or trigger a build in Cloudflare. Leave the existing DNS in place until the replacement is verified.
+Use Node 22 or newer. Run `npm test` to build and validate all public routes, service-page indexing, media, proposal privacy headers and Stripe checkout. `npm run build` generates `dist/server/index.js` (ignored by Git).
+
+Connect this repository's main branch to Cloudflare Workers. The root `wrangler.jsonc` specifies the Worker entry point and build command. Deploy with `npx wrangler deploy`, or trigger the configured Cloudflare deployment from main. Commit uploads alone do not guarantee deployment; verify the correct worker and custom domain before changing DNS. If using static hosting instead, publish `src/pages/` as the static document root.
+
+## SEO and proposal
+
+The homepage and five service pages are indexable, have canonical URLs and are included in sitemap.xml. The proposal is omitted from the sitemap and has noindex and no-store headers. The proposal is not password protected; anyone with its URL may view it, and a public GitHub repository also exposes the pricing.
 
 ## Payments
 
-The proposal links directly to Stripe in src/pages/proposal/index.html. The link charges $2,500 once plus $149 monthly, with $2,649 due immediately. Verify payment in Stripe. To deploy as a static site, publish the contents of src/pages at the domain root.
+The proposal uses one Stripe payment link: $2,500 one-time plus $149/month, or $2,649 due initially. Verify payments in Stripe.
